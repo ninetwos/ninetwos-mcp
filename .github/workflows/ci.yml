@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main, de-05/mcp]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The SDK is unpublished. Build it from the qualified source commit.
+      # Requires a repository secret with read access to ninetwos/ninetwos-node.
+      - uses: actions/checkout@v4
+        with:
+          repository: ninetwos/ninetwos-node
+          ref: c7258fb1a8eed33ac1a64ae7fb5ea7a532c5db98
+          path: sdk-src
+          token: ${{ secrets.NINETWOS_SDK_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build and pack SDK
+        working-directory: sdk-src
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Link local SDK and install MCP dependencies
+        run: NINETWOS_SDK_TARBALL="$RUNNER_TEMP/ninetwos-sdk-0.1.0-pre.0.tgz" npm run link:sdk
+
+      - name: Typecheck, test, build, verify, pack
+        run: npm run ci
