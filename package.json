@@ -1,0 +1,53 @@
+{
+  "name": "@ninetwos/mcp",
+  "version": "0.1.0-pre.0",
+  "description": "Customer-facing local stdio MCP server for NINETWO's read-only security analysis tools",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "ninetwos-mcp": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "node": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "test:built": "node --test test-built/*.test.mjs",
+    "verify:deps": "node scripts/verify-dependencies.mjs",
+    "pack:test": "node scripts/pack-install-test.mjs",
+    "link:sdk": "node scripts/link-sdk.mjs",
+    "ci": "npm run typecheck && npm test && npm run build && npm run test:built && npm run verify:deps && npm run pack:test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@ninetwos/sdk": "0.1.0-pre.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
