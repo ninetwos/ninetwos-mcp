@@ -115,12 +115,17 @@ current pin is recorded in `scripts/sdk-source.mjs`:
 
 - repository: `ninetwos/ninetwos-node`
 - branch: `de-01b/initial-sdk`
-- commit: `860541c5474752599c2d737aba5dba963ee747e3`
+- commit: `479fb6fd3d0fae467befb33b0916d211724a1d8c`
 - version: `0.1.0-pre.0`
+- tarball SHA-256: `36390be54406e8b62bd432df7e15addc7ae47fc17f7c683b80ecb70592488357`
+
+The pin is a test-only descendant of the earlier `860541c` runtime pin; the
+packed SDK artifact is byte-identical, so CLI, MCP, and Action consume one
+artifact.
 
 ```bash
 # in ninetwos-node at the qualified commit
-git checkout 860541c5474752599c2d737aba5dba963ee747e3
+git checkout 479fb6fd3d0fae467befb33b0916d211724a1d8c
 npm ci && npm run build && npm pack
 
 # in ninetwos-mcp
