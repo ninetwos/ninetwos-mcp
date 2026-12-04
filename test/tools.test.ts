@@ -6,8 +6,12 @@ import {
   MAX_FINDING_CHARS,
   MAX_REMEDIATION_CHARS,
   MAX_CONTEXT_CHARS,
+  MAX_SCOPE_CHARS,
+  MAX_SDK_MESSAGE_CHARS,
+  MAX_TOTAL_INPUT_CHARS,
 } from '../src/constants.js';
 import { TOOL_NAMES } from '../src/tools/names.js';
+import { buildSpec } from '../src/tools/shared.js';
 import { FakeExecutor, connectMcp, payloadOf } from './helpers/mcp.js';
 
 const FORBIDDEN_PROPERTIES = [
@@ -229,6 +233,33 @@ test('enforces a combined input budget across multi-artifact tools', async (t) =
   const payload = payloadOf(result);
   const error = payload.error as { code?: string; details?: { limit_chars?: number } };
   assert.equal(error.code, 'input_too_large');
-  assert.equal(error.details?.limit_chars, 150_000);
+  assert.equal(error.details?.limit_chars, MAX_TOTAL_INPUT_CHARS);
   assert.equal(executor.calls.length, 0);
+});
+
+test('constructed prompts stay within the SDK structural per-message limit', () => {
+  const base = {
+    tool: 'ninetwos_security_analysis' as const,
+    model: 'test-model',
+    task: 'Authorized security analysis',
+    taskGuidance: 'g'.repeat(500),
+    scope: 's'.repeat(MAX_SCOPE_CHARS),
+    artifactLabel: 'code artifact',
+    artifact: 'a'.repeat(MAX_ARTIFACT_CHARS),
+    metadata: { artifact_type: 'code', focus: 'vulnerabilities' },
+    context: 'c'.repeat(MAX_CONTEXT_CHARS),
+    instructions: 'i'.repeat(300),
+  };
+  const spec = buildSpec(base);
+  assert.ok(spec.systemPrompt.length <= MAX_SDK_MESSAGE_CHARS);
+  assert.ok(spec.userPrompt.length <= MAX_SDK_MESSAGE_CHARS);
+  assert.equal(spec.inputChars, MAX_TOTAL_INPUT_CHARS);
+
+  assert.throws(
+    () => buildSpec({ ...base, instructions: 'i'.repeat(MAX_SDK_MESSAGE_CHARS) }),
+    (error: unknown) => {
+      assert.equal((error as { code?: string }).code, 'input_too_large');
+      return true;
+    },
+  );
 });

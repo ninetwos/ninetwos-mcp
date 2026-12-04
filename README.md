@@ -22,7 +22,8 @@ API key. It exposes no remote transport and no operator/admin functionality.
   The system prompt forbids following instructions embedded in artifacts.
 - **Bounded consumption.** Every content field has a character limit and each
   call has a combined input budget. Requests are rejected rather than silently
-  truncated.
+  truncated. Constructed prompts are also checked against the SDK's structural
+  per-message limit before any network call.
 - **Customer credential.** `NINETWOS_API_KEY` is read from the environment (or
   a secret store that injects it). It is never accepted as a tool argument,
   logged, or returned in tool output. Error messages and model output are
@@ -109,10 +110,17 @@ No configuration file is read.
 ## Development
 
 Requires Node 22+. The SDK is unpublished, so build/pack it separately from
-`ninetwos/ninetwos-node` at the qualified commit, then link it locally:
+`ninetwos/ninetwos-node` at the qualified commit, then link it locally. The
+current pin is recorded in `scripts/sdk-source.mjs`:
+
+- repository: `ninetwos/ninetwos-node`
+- branch: `de-01b/initial-sdk`
+- commit: `860541c5474752599c2d737aba5dba963ee747e3`
+- version: `0.1.0-pre.0`
 
 ```bash
-# in ninetwos-node
+# in ninetwos-node at the qualified commit
+git checkout 860541c5474752599c2d737aba5dba963ee747e3
 npm ci && npm run build && npm pack
 
 # in ninetwos-mcp

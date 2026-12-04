@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { NinetwosClient } from '@ninetwos/sdk';
 import { createMcpServer } from '../src/server.js';
 import { SdkExecutionLayer } from '../src/sdk-layer.js';
+import { MAX_SDK_MESSAGE_CHARS } from '../src/constants.js';
 import {
   MockApi,
   TEST_CAPABILITIES,
@@ -37,7 +38,7 @@ async function setup(t: {
     await server.close();
     await mock.stop();
   });
-  return { mock, sdk, client };
+  return { mock, sdk, client, executor };
 }
 
 function chatPosts(mock: MockApi, key?: string) {
@@ -413,4 +414,59 @@ test('omits request state when execution_lookup is not advertised', async (t) =>
   assert.equal(settlement.request_state, null);
   assert.match(String(settlement.request_state_note), /execution_lookup/);
   assert.ok((payload.warnings as string[]).length > 0);
+});
+
+test('maps SDK strict structural validation failures without network dispatch', async (t) => {
+  const { mock, executor } = await setup(t);
+  await assert.rejects(
+    () =>
+      executor.execute({
+        tool: 'ninetwos_code_review',
+        model: TEST_MODEL,
+        systemPrompt: 'system',
+        userPrompt: 'x'.repeat(MAX_SDK_MESSAGE_CHARS + 1),
+        inputChars: MAX_SDK_MESSAGE_CHARS + 1,
+      }),
+    (error: unknown) => {
+      assert.equal((error as { code?: string }).code, 'invalid_message_content');
+      return true;
+    },
+  );
+  assert.equal(mock.dispatchCount(), 0);
+});
+
+test('durable replay survives a serving outage; new work is not dispatched', async (t) => {
+  const { mock, client } = await setup(t);
+  const args = {
+    model: TEST_MODEL,
+    code: 'const value = 1;',
+    scope: 'Review this snippet.',
+    idempotency_key: 'idem-durable-replay',
+  };
+  const first = await client.callTool({ name: 'ninetwos_code_review', arguments: args });
+  assert.notEqual(first.isError, true);
+  const requestId = payloadOf(first).request_id;
+
+  mock.servingAvailable = false;
+  const replay = await client.callTool({ name: 'ninetwos_code_review', arguments: args });
+  assert.notEqual(replay.isError, true);
+  assert.equal(payloadOf(replay).request_id, requestId);
+  assert.equal(mock.dispatchCount('idem-durable-replay'), 1);
+  for (const post of chatPosts(mock, 'idem-durable-replay')) {
+    const body = JSON.parse(post.body ?? '{}') as Record<string, unknown>;
+    assert.equal(body.stream, false, 'MCP uses non-streaming JSON completions');
+  }
+
+  const fresh = await client.callTool({
+    name: 'ninetwos_code_review',
+    arguments: {
+      ...args,
+      code: 'const value = 2;',
+      idempotency_key: 'idem-new-during-outage',
+    },
+  });
+  assert.equal(fresh.isError, true);
+  const error = (payloadOf(fresh).error ?? {}) as { code?: string };
+  assert.equal(error.code, 'model_unavailable');
+  assert.equal(mock.dispatchCount('idem-new-during-outage'), 0);
 });

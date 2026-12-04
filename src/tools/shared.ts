@@ -5,6 +5,7 @@ import {
   MAX_IDEMPOTENCY_KEY_CHARS,
   MAX_MODEL_ID_CHARS,
   MAX_SCOPE_CHARS,
+  MAX_SDK_MESSAGE_CHARS,
   MAX_SHORT_FIELD_CHARS,
   MAX_TOTAL_INPUT_CHARS,
 } from '../constants.js';
@@ -117,10 +118,25 @@ export function buildSpec(parts: SpecParts): AnalysisSpec {
     ...(parts.context !== undefined ? { context: parts.context } : {}),
     instructions: parts.instructions,
   });
+  const systemPrompt = buildSystemPrompt(parts.taskGuidance);
+  if (
+    systemPrompt.length > MAX_SDK_MESSAGE_CHARS ||
+    prompt.length > MAX_SDK_MESSAGE_CHARS
+  ) {
+    throw new ToolInputError(
+      'input_too_large',
+      `Constructed prompt exceeds the SDK structural per-message limit of ${MAX_SDK_MESSAGE_CHARS} characters.`,
+      {
+        system_chars: systemPrompt.length,
+        user_chars: prompt.length,
+        limit_chars: MAX_SDK_MESSAGE_CHARS,
+      },
+    );
+  }
   return {
     tool: parts.tool,
     model: parts.model,
-    systemPrompt: buildSystemPrompt(parts.taskGuidance),
+    systemPrompt,
     userPrompt: prompt,
     inputChars,
     ...(parts.maxOutputTokens !== undefined

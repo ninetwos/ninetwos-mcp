@@ -39,4 +39,5 @@ export {
   MAX_FINDING_CHARS,
   MAX_REMEDIATION_CHARS,
   MAX_TOTAL_INPUT_CHARS,
+  MAX_SDK_MESSAGE_CHARS,
 } from './constants.js';

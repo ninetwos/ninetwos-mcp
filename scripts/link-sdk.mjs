@@ -27,6 +27,12 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import {
+  SDK_BRANCH,
+  SDK_COMMIT,
+  SDK_REPOSITORY,
+  SDK_VERSION,
+} from './sdk-source.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tarball = process.env.NINETWOS_SDK_TARBALL ?? process.argv[2];
@@ -43,6 +49,12 @@ const pkg = JSON.parse(originalPackageJson);
 const expectedVersion = pkg.dependencies?.['@ninetwos/sdk'];
 if (!expectedVersion) {
   console.error('package.json must declare the intended @ninetwos/sdk dependency.');
+  process.exit(1);
+}
+if (expectedVersion !== SDK_VERSION) {
+  console.error(
+    `package.json @ninetwos/sdk ${expectedVersion} does not match the qualified SDK pin ${SDK_VERSION} (${SDK_REPOSITORY}@${SDK_COMMIT}).`,
+  );
   process.exit(1);
 }
 
@@ -82,6 +94,9 @@ try {
       `SDK tarball version ${sdkPkg.version} does not match package.json dependency ${expectedVersion}.`,
     );
   }
+  console.log(
+    `Qualified SDK source: ${SDK_REPOSITORY}@${SDK_COMMIT} (${SDK_BRANCH}).`,
+  );
   const destination = join(root, 'node_modules', '@ninetwos', 'sdk');
   rmSync(destination, { recursive: true, force: true });
   mkdirSync(dirname(destination), { recursive: true });

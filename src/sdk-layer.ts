@@ -97,7 +97,11 @@ export class SdkExecutionLayer implements AnalysisExecutor {
 
     const outputLimit =
       recommendedMaxOutputTokens(model) ?? effectiveMaxOutputTokens(model);
-    if (outputLimit === null || outputLimit <= 0) {
+    if (
+      outputLimit === null ||
+      !Number.isSafeInteger(outputLimit) ||
+      outputLimit < 1
+    ) {
       throw new ToolInputError(
         'model_capability_unavailable',
         `Model ${spec.model} does not advertise a usable max_output_tokens capability. Choose a model with dynamic output limits; MCP will not substitute a hardcoded limit.`,

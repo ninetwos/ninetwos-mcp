@@ -11,15 +11,22 @@ export const DEFAULT_BASE_URL = 'https://api.ninetwos.com';
  * projection returned by GET /v1/models.
  */
 export const MAX_MODEL_ID_CHARS = 200;
-export const MAX_ARTIFACT_CHARS = 100_000;
+export const MAX_ARTIFACT_CHARS = 24_000;
 export const MAX_SCOPE_CHARS = 2_000;
-export const MAX_CONTEXT_CHARS = 20_000;
-export const MAX_FINDING_CHARS = 20_000;
-export const MAX_REMEDIATION_CHARS = 40_000;
+export const MAX_CONTEXT_CHARS = 4_000;
+export const MAX_FINDING_CHARS = 8_000;
+export const MAX_REMEDIATION_CHARS = 12_000;
 export const MAX_SHORT_FIELD_CHARS = 200;
-export const MAX_TOTAL_INPUT_CHARS = 150_000;
+export const MAX_TOTAL_INPUT_CHARS = 30_000;
 export const MAX_IDEMPOTENCY_KEY_CHARS = 200;
 export const MAX_FOCUS_ITEMS = 8;
+
+/**
+ * Structural per-message limit enforced by the qualified SDK before any
+ * network/replay lookup. This is a protocol validation bound, not a model
+ * context/output limit; model limits still come from dynamic capabilities.
+ */
+export const MAX_SDK_MESSAGE_CHARS = 32_768;
 
 /** Environment variable names. No configuration file is read. */
 export const ENV_API_KEY = 'NINETWOS_API_KEY';

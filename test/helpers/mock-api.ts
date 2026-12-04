@@ -107,6 +107,8 @@ export class MockApi {
   readonly requests: RecordedRequest[] = [];
   readonly behaviors = new Map<string, Behavior>();
   modelCapabilities: typeof TEST_CAPABILITIES = TEST_CAPABILITIES;
+  /** Simulates a model/serving outage; durable replay must still work. */
+  servingAvailable = true;
   private readonly operations = new Map<string, StoredOperation>();
   private readonly byRequestId = new Map<string, StoredOperation>();
   private readonly rateLimitAttempts = new Map<string, number>();
@@ -149,6 +151,7 @@ export class MockApi {
     this.rateLimitAttempts.clear();
     this.requests.length = 0;
     this.modelCapabilities = TEST_CAPABILITIES;
+    this.servingAvailable = true;
   }
 
   setBehavior(key: string, behavior: Behavior): void {
@@ -351,6 +354,17 @@ export class MockApi {
       const behavior = this.behaviors.get(key) ?? { kind: 'normal' };
       if (behavior.kind === 'http-error') {
         sendJson(res, behavior.status, behavior.body, behavior.headers);
+        return;
+      }
+      // Durable replay is resolved above, before serving dependencies. New
+      // work is rejected during an outage; completed same-key replay is not.
+      if (!this.servingAvailable && behavior.kind !== 'post-admission-error') {
+        sendJson(res, 503, {
+          error: {
+            code: 'model_unavailable',
+            message: 'The model is unavailable for new work; durable replay remains available.',
+          },
+        });
         return;
       }
       if (behavior.kind === 'rate-limit-then-normal') {
