@@ -60,7 +60,7 @@ test('source has no shell, filesystem, network, or dynamic-code escape hatches',
   }
 });
 
-test('package is pre-release MIT with a minimal allowlisted runtime surface', () => {
+test('package is production MIT with a minimal allowlisted runtime surface', () => {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
     name: string;
     version: string;
@@ -69,14 +69,14 @@ test('package is pre-release MIT with a minimal allowlisted runtime surface', ()
     bin: Record<string, string>;
   };
   assert.equal(pkg.name, '@ninetwos-/mcp');
-  assert.match(pkg.version, /-pre\./);
+  assert.equal(pkg.version, '0.1.0');
   assert.equal(pkg.license, 'MIT');
   assert.deepEqual(Object.keys(pkg.dependencies).sort(), [
     '@modelcontextprotocol/sdk',
     '@ninetwos-/sdk',
     'zod',
   ]);
-  assert.equal(pkg.dependencies['@ninetwos-/sdk'], '0.1.0-pre.0');
+  assert.equal(pkg.dependencies['@ninetwos-/sdk'], '0.1.0');
   assert.equal(pkg.bin['ninetwos-mcp'], './dist/cli.js');
   for (const name of TOOL_NAMES) {
     assert.doesNotMatch(name, /shell|exec|file|network|admin|operator|write|delete/i);

@@ -1,11 +1,10 @@
 # @ninetwos-/mcp
 
 Customer-facing **local stdio** Model Context Protocol server for NINETWO's
-read-only security analysis tools. Pre-release: `0.1.0-pre.0`. MIT licensed.
+read-only security analysis tools. Version `0.1.0`. MIT licensed.
 
-This package is published on the npm `next` dist-tag and is designed to run
-locally under a customer's MCP client, authenticated with that customer's API
-key. It exposes no remote transport and no operator/admin functionality.
+This package is published on npm and is designed to run locally under a
+customer's MCP client, authenticated with that customer's API key. It exposes no remote transport and no operator/admin functionality.
 
 ## Security boundaries
 
@@ -115,9 +114,9 @@ in `scripts/sdk-source.mjs`:
 
 - repository: `ninetwos/ninetwos-node`
 - branch: `main`
-- commit: `41aa8bfa9cb9545152691de32527a21b28cc509e`
-- version: `0.1.0-pre.0`
-- tarball SHA-256: `196acfbc143947595a19fb9ff7e3f859b3836930fad095a83e8a729f5d8e4f0c`
+- commit: `8d8b479111dfb8dca7d8a826f85305c63dfd3279`
+- version: `0.1.0`
+- tarball SHA-256: `c93414be63138058dcd157f448e75153299d17e3bff1a6d407c7bc3b4fba85ff`
 
 The pin aligns the public metering usage field names with the live contract; the
 packed SDK artifact is byte-identical, so CLI, MCP, and Action consume one
@@ -125,11 +124,11 @@ artifact.
 
 ```bash
 # in ninetwos-node at the qualified commit
-git checkout 41aa8bfa9cb9545152691de32527a21b28cc509e
+git checkout 8d8b479111dfb8dca7d8a826f85305c63dfd3279
 npm ci && npm run build && npm pack
 
 # in ninetwos-mcp
-NINETWOS_SDK_TARBALL=/path/to/ninetwos--sdk-0.1.0-pre.0.tgz npm run link:sdk
+NINETWOS_SDK_TARBALL=/path/to/ninetwos--sdk-0.1.0.tgz npm run link:sdk
 npm run ci
 ```
 
@@ -153,7 +152,7 @@ Scripts:
 ## Release notes
 
 `package.json` declares the release dependency
-`@ninetwos-/sdk: 0.1.0-pre.0`. Publish and verify the SDK at that version before
+`@ninetwos-/sdk: 0.1.0`. Publish and verify the SDK at that version before
 publishing this package.
 
 ## License

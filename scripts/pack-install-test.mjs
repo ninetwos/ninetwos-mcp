@@ -55,7 +55,7 @@ try {
   const packOutput = run('npm', ['pack', '--json', '--pack-destination', temp]);
   const [pack] = JSON.parse(packOutput);
   assert.ok(pack.filename.endsWith('.tgz'));
-  assert.equal(pack.filename, 'ninetwos--mcp-0.1.0-pre.0.tgz');
+  assert.equal(pack.filename, 'ninetwos--mcp-0.1.0.tgz');
   const files = pack.files.map((file) => file.path);
   for (const required of [
     'dist/index.js',
@@ -83,7 +83,7 @@ try {
   assert.equal(packedPkg.name, '@ninetwos-/mcp');
   assert.equal(packedPkg.license, 'MIT');
   assert.deepEqual(packedPkg.contentPolicy, { class: 'dual-use' });
-  assert.equal(packedPkg.dependencies['@ninetwos-/sdk'], '0.1.0-pre.0');
+  assert.equal(packedPkg.dependencies['@ninetwos-/sdk'], '0.1.0');
   assert.equal(packedPkg.bin['ninetwos-mcp'], './dist/cli.js');
   const mcpCli = pack.files.find((file) => file.path === 'dist/cli.js');
   if (process.platform !== 'win32') {
@@ -111,13 +111,13 @@ try {
   const installedPkg = JSON.parse(
     readFileSync(join(installDir, 'node_modules', '@ninetwos-', 'mcp', 'package.json'), 'utf8'),
   );
-  assert.equal(installedPkg.version, '0.1.0-pre.0');
+  assert.equal(installedPkg.version, '0.1.0');
   assert.equal(installedPkg.type, 'module');
-  assert.equal(installedPkg.dependencies['@ninetwos-/sdk'], '0.1.0-pre.0');
+  assert.equal(installedPkg.dependencies['@ninetwos-/sdk'], '0.1.0');
   const installedSdk = JSON.parse(
     readFileSync(join(installDir, 'node_modules', '@ninetwos-', 'sdk', 'package.json'), 'utf8'),
   );
-  assert.equal(installedSdk.version, '0.1.0-pre.0');
+  assert.equal(installedSdk.version, '0.1.0');
 
   const smoke = `
 import assert from 'node:assert/strict';

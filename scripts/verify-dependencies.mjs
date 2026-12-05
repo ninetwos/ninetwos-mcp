@@ -60,8 +60,8 @@ for (const dep of runtimeDeps) {
 for (const dep of allowedRuntime) {
   if (!runtimeDeps.includes(dep)) failures.push(`missing runtime dependency: ${dep}`);
 }
-if (pkg.dependencies['@ninetwos-/sdk'] !== '0.1.0-pre.0') {
-  failures.push('package.json must declare @ninetwos-/sdk 0.1.0-pre.0 for release');
+if (pkg.dependencies['@ninetwos-/sdk'] !== '0.1.0') {
+  failures.push('package.json must declare @ninetwos-/sdk 0.1.0 for release');
 }
 
 const sdkPkgPath = join(root, 'node_modules', '@ninetwos-', 'sdk', 'package.json');

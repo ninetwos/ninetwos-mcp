@@ -7,5 +7,5 @@
  */
 export const SDK_REPOSITORY = 'ninetwos/ninetwos-node';
 export const SDK_BRANCH = 'main';
-export const SDK_COMMIT = '41aa8bfa9cb9545152691de32527a21b28cc509e';
-export const SDK_VERSION = '0.1.0-pre.0';
+export const SDK_COMMIT = '8d8b479111dfb8dca7d8a826f85305c63dfd3279';
+export const SDK_VERSION = '0.1.0';

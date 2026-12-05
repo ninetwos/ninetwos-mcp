@@ -2,7 +2,7 @@
 /**
  * Development-only SDK linker.
  *
- * The SDK is unpublished. This script:
+ * The SDK is installed from a verified tarball. This script:
  *   1. installs this package's registry dependencies without resolving
  *      @ninetwos-/sdk from npm;
  *   2. extracts a locally packed @ninetwos-/sdk tarball into node_modules;
@@ -11,8 +11,8 @@
  * It never writes machine-specific paths into package.json or package-lock.
  *
  * Usage:
- *   NINETWOS_SDK_TARBALL=/path/to/ninetwos--sdk-0.1.0-pre.0.tgz npm run link:sdk
- *   npm run link:sdk -- /path/to/ninetwos--sdk-0.1.0-pre.0.tgz
+ *   NINETWOS_SDK_TARBALL=/path/to/ninetwos--sdk-0.1.0.tgz npm run link:sdk
+ *   npm run link:sdk -- /path/to/ninetwos--sdk-0.1.0.tgz
  */
 import {
   copyFileSync,

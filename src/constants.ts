@@ -1,6 +1,6 @@
 /** Package identity. Kept in sync with package.json by the release process. */
 export const SERVER_NAME = '@ninetwos-/mcp';
-export const SERVER_VERSION = '0.1.0-pre.0';
+export const SERVER_VERSION = '0.1.0';
 
 /** Default API origin; override with NINETWOS_BASE_URL. */
 export const DEFAULT_BASE_URL = 'https://api.ninetwos.com';
