@@ -27,7 +27,8 @@
   ],
   "sideEffects": false,
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "clean": "rm -rf dist",
@@ -49,5 +50,14 @@
     "@types/node": "22.19.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ninetwos/ninetwos-mcp.git"
+  },
+  "homepage": "https://docs.ninetwos.com",
+  "bugs": {
+    "url": "https://github.com/ninetwos/ninetwos-mcp/issues"
+  },
+  "author": "NINETWO's"
 }
