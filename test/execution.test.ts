@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NinetwosClient } from '@ninetwos/sdk';
+import { NinetwosClient } from '@ninetwos-/sdk';
 import { createMcpServer } from '../src/server.js';
 import { SdkExecutionLayer } from '../src/sdk-layer.js';
 import { MAX_SDK_MESSAGE_CHARS } from '../src/constants.js';

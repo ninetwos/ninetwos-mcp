@@ -1,4 +1,4 @@
-# @ninetwos/mcp
+# @ninetwos-/mcp
 
 Customer-facing **local stdio** Model Context Protocol server for NINETWO's
 read-only security analysis tools. Pre-release: `0.1.0-pre.0`. MIT licensed.
@@ -13,7 +13,7 @@ API key. It exposes no remote transport and no operator/admin functionality.
   never execute code, apply patches, collect logs, or access customer systems.
 - **No shell, filesystem discovery, or autonomous network access.** The server
   imports no shell/filesystem/network modules. The only HTTP caller is the
-  qualified `@ninetwos/sdk` transport, wrapped by an egress guard that permits
+  qualified `@ninetwos-/sdk` transport, wrapped by an egress guard that permits
   only the configured API origin. The SDK uses `redirect: "error"` so a
   redirect cannot forward the Authorization header.
 - **stdio only.** There is no HTTP/SSE remote MCP listener.
@@ -114,10 +114,10 @@ Requires Node 22+. The SDK is unpublished, so build/pack it separately from
 current pin is recorded in `scripts/sdk-source.mjs`:
 
 - repository: `ninetwos/ninetwos-node`
-- branch: `de-01b/initial-sdk`
-- commit: `38fdba8a9b05cb059b7d7e36a4e44c373bdd395c`
+- branch: `main`
+- commit: `d4bdf9ddab6a8d1caaa84241bfab9035fa536655`
 - version: `0.1.0-pre.0`
-- tarball SHA-256: `36390be54406e8b62bd432df7e15addc7ae47fc17f7c683b80ecb70592488357`
+- tarball SHA-256: `fbcf0fdab749352b6bdf986e9bcbd314204787345ee721e767591299769ba`
 
 The pin aligns the public metering usage field names with the live contract; the
 packed SDK artifact is byte-identical, so CLI, MCP, and Action consume one
@@ -125,11 +125,11 @@ artifact.
 
 ```bash
 # in ninetwos-node at the qualified commit
-git checkout 38fdba8a9b05cb059b7d7e36a4e44c373bdd395c
+git checkout d4bdf9ddab6a8d1caaa84241bfab9035fa536655
 npm ci && npm run build && npm pack
 
 # in ninetwos-mcp
-NINETWOS_SDK_TARBALL=/path/to/ninetwos-sdk-0.1.0-pre.0.tgz npm run link:sdk
+NINETWOS_SDK_TARBALL=/path/to/ninetwos--sdk-0.1.0-pre.0.tgz npm run link:sdk
 npm run ci
 ```
 
@@ -153,7 +153,7 @@ Scripts:
 ## Release notes
 
 `package.json` declares the intended release dependency
-`@ninetwos/sdk: 0.1.0-pre.0`. Do not publish this package until the SDK is
+`@ninetwos-/sdk: 0.1.0-pre.0`. Do not publish this package until the SDK is
 available at that version. This repository's automation does not publish
 packages.
 

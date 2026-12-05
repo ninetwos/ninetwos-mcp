@@ -6,6 +6,6 @@
  * following a moving branch or resolving a registry version.
  */
 export const SDK_REPOSITORY = 'ninetwos/ninetwos-node';
-export const SDK_BRANCH = 'de-01b/initial-sdk';
-export const SDK_COMMIT = '38fdba8a9b05cb059b7d7e36a4e44c373bdd395c';
+export const SDK_BRANCH = 'main';
+export const SDK_COMMIT = 'd4bdf9ddab6a8d1caaa84241bfab9035fa536655';
 export const SDK_VERSION = '0.1.0-pre.0';

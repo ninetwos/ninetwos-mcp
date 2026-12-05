@@ -9,7 +9,7 @@ import {
   type NinetwosClient,
   type RequestState,
   type TokenUsage,
-} from '@ninetwos/sdk';
+} from '@ninetwos-/sdk';
 import { ToolInputError, toSafeError, type SafeError } from './errors.js';
 import type { ToolName } from './tools/names.js';
 

@@ -12,7 +12,7 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 const allowedRuntime = new Set([
   '@modelcontextprotocol/sdk',
-  '@ninetwos/sdk',
+  '@ninetwos-/sdk',
   'zod',
 ]);
 const allowedLicenses = new Set([
@@ -60,23 +60,23 @@ for (const dep of runtimeDeps) {
 for (const dep of allowedRuntime) {
   if (!runtimeDeps.includes(dep)) failures.push(`missing runtime dependency: ${dep}`);
 }
-if (pkg.dependencies['@ninetwos/sdk'] !== '0.1.0-pre.0') {
-  failures.push('package.json must declare @ninetwos/sdk 0.1.0-pre.0 for release');
+if (pkg.dependencies['@ninetwos-/sdk'] !== '0.1.0-pre.0') {
+  failures.push('package.json must declare @ninetwos-/sdk 0.1.0-pre.0 for release');
 }
 
-const sdkPkgPath = join(root, 'node_modules', '@ninetwos', 'sdk', 'package.json');
+const sdkPkgPath = join(root, 'node_modules', '@ninetwos-', 'sdk', 'package.json');
 if (!existsSync(sdkPkgPath)) {
-  failures.push('@ninetwos/sdk is not installed; run npm run link:sdk first');
+  failures.push('@ninetwos-/sdk is not installed; run npm run link:sdk first');
 } else {
   const sdkPkg = JSON.parse(readFileSync(sdkPkgPath, 'utf8'));
-  if (sdkPkg.version !== pkg.dependencies['@ninetwos/sdk']) {
+  if (sdkPkg.version !== pkg.dependencies['@ninetwos-/sdk']) {
     failures.push(
-      `installed SDK ${sdkPkg.version} != declared ${pkg.dependencies['@ninetwos/sdk']}`,
+      `installed SDK ${sdkPkg.version} != declared ${pkg.dependencies['@ninetwos-/sdk']}`,
     );
   }
   const sdkDeps = Object.keys(sdkPkg.dependencies ?? {});
   if (sdkDeps.length > 0) {
-    failures.push(`@ninetwos/sdk must have zero runtime dependencies: ${sdkDeps.join(', ')}`);
+    failures.push(`@ninetwos-/sdk must have zero runtime dependencies: ${sdkDeps.join(', ')}`);
   }
 }
 

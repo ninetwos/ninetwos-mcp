@@ -1,4 +1,4 @@
-import { NinetwosClient } from '@ninetwos/sdk';
+import { NinetwosClient } from '@ninetwos-/sdk';
 import { SERVER_NAME, SERVER_VERSION } from './constants.js';
 import type { McpConfig } from './config.js';
 

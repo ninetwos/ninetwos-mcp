@@ -2,8 +2,8 @@ import {
   APIError,
   NinetwosError,
   ReconciliationRequiredError,
-} from '@ninetwos/sdk';
-import type { PendingOperation } from '@ninetwos/sdk';
+} from '@ninetwos-/sdk';
+import type { PendingOperation } from '@ninetwos-/sdk';
 import { redactSecrets } from './redact.js';
 
 /** Caller input failed local validation. */

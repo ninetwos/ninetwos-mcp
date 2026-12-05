@@ -40,7 +40,7 @@ function findSdkTarball() {
   const cache = join(root, '.ninetwos-mcp');
   if (existsSync(cache)) {
     const candidates = readdirSync(cache).filter((name) =>
-      /^ninetwos-sdk-.*\.tgz$/.test(name),
+      /^ninetwos--sdk-.*\.tgz$/.test(name),
     );
     if (candidates.length === 1) return join(cache, candidates[0]);
   }
@@ -55,6 +55,7 @@ try {
   const packOutput = run('npm', ['pack', '--json', '--pack-destination', temp]);
   const [pack] = JSON.parse(packOutput);
   assert.ok(pack.filename.endsWith('.tgz'));
+  assert.equal(pack.filename, 'ninetwos--mcp-0.1.0-pre.0.tgz');
   const files = pack.files.map((file) => file.path);
   for (const required of [
     'dist/index.js',
@@ -78,9 +79,9 @@ try {
   assert.doesNotMatch(manifest, /ghp_[A-Za-z0-9]+/);
   assert.doesNotMatch(manifest, /ntw_[A-Za-z0-9_-]+/);
   const packedPkg = JSON.parse(manifest);
-  assert.equal(packedPkg.name, '@ninetwos/mcp');
+  assert.equal(packedPkg.name, '@ninetwos-/mcp');
   assert.equal(packedPkg.license, 'MIT');
-  assert.equal(packedPkg.dependencies['@ninetwos/sdk'], '0.1.0-pre.0');
+  assert.equal(packedPkg.dependencies['@ninetwos-/sdk'], '0.1.0-pre.0');
   assert.equal(packedPkg.bin['ninetwos-mcp'], './dist/cli.js');
 
   writeFileSync(
@@ -102,13 +103,13 @@ try {
   );
 
   const installedPkg = JSON.parse(
-    readFileSync(join(installDir, 'node_modules', '@ninetwos', 'mcp', 'package.json'), 'utf8'),
+    readFileSync(join(installDir, 'node_modules', '@ninetwos-', 'mcp', 'package.json'), 'utf8'),
   );
   assert.equal(installedPkg.version, '0.1.0-pre.0');
   assert.equal(installedPkg.type, 'module');
-  assert.equal(installedPkg.dependencies['@ninetwos/sdk'], '0.1.0-pre.0');
+  assert.equal(installedPkg.dependencies['@ninetwos-/sdk'], '0.1.0-pre.0');
   const installedSdk = JSON.parse(
-    readFileSync(join(installDir, 'node_modules', '@ninetwos', 'sdk', 'package.json'), 'utf8'),
+    readFileSync(join(installDir, 'node_modules', '@ninetwos-', 'sdk', 'package.json'), 'utf8'),
   );
   assert.equal(installedSdk.version, '0.1.0-pre.0');
 
@@ -116,7 +117,7 @@ try {
 import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createMcpServer, TOOL_NAMES, MAX_ARTIFACT_CHARS } from '@ninetwos/mcp';
+import { createMcpServer, TOOL_NAMES, MAX_ARTIFACT_CHARS } from '@ninetwos-/mcp';
 
 const calls = [];
 const server = createMcpServer({
@@ -168,7 +169,7 @@ try {
 
   const cli = spawnSync(
     process.execPath,
-    [join(installDir, 'node_modules', '@ninetwos', 'mcp', 'dist', 'cli.js')],
+    [join(installDir, 'node_modules', '@ninetwos-', 'mcp', 'dist', 'cli.js')],
     {
       env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', NINETWOS_API_KEY: '' },
       encoding: 'utf8',
