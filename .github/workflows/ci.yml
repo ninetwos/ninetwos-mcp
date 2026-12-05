@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, de-05/mcp]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The SDK is unpublished. Build it from the qualified source commit.
-      # Requires a repository secret with read access to ninetwos/ninetwos-node.
+      # Build the pinned public SDK source to qualify the exact integration.
+      # No private repository access is required.
       - uses: actions/checkout@v4
         with:
           repository: ninetwos/ninetwos-node
