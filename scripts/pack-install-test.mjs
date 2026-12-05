@@ -63,6 +63,7 @@ try {
     'dist/cli.js',
     'package.json',
     'README.md',
+    'DISCLOSURE',
     'LICENSE',
   ]) {
     assert.ok(files.includes(required), `package must include ${required}`);
@@ -81,6 +82,7 @@ try {
   const packedPkg = JSON.parse(manifest);
   assert.equal(packedPkg.name, '@ninetwos-/mcp');
   assert.equal(packedPkg.license, 'MIT');
+  assert.deepEqual(packedPkg.contentPolicy, { class: 'dual-use' });
   assert.equal(packedPkg.dependencies['@ninetwos-/sdk'], '0.1.0-pre.0');
   assert.equal(packedPkg.bin['ninetwos-mcp'], './dist/cli.js');
 

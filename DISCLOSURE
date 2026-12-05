@@ -1,0 +1,13 @@
+NINETWOS MCP dual-use disclosure
+
+This package provides local, read-only Model Context Protocol tools for
+authorized vulnerability and attack-surface analysis, security code review,
+configuration and secret-exposure review, remediation review, and defensive
+log triage. It sends only explicitly supplied, bounded artifacts to NINETWOS
+for analysis.
+
+These capabilities are intended for defensive security work on systems and
+artifacts that the user owns or is explicitly authorized to assess. The server
+does not execute code, access customer systems, collect logs, apply patches,
+or provide a remote transport. Users are responsible for authorization and
+for reviewing findings before acting on them.

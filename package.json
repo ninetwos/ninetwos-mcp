@@ -3,6 +3,9 @@
   "version": "0.1.0-pre.0",
   "description": "Customer-facing local stdio MCP server for NINETWO's read-only security analysis tools",
   "license": "MIT",
+  "contentPolicy": {
+    "class": "dual-use"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -23,6 +26,7 @@
   "files": [
     "dist",
     "README.md",
+    "DISCLOSURE",
     "LICENSE"
   ],
   "sideEffects": false,

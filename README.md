@@ -3,9 +3,9 @@
 Customer-facing **local stdio** Model Context Protocol server for NINETWO's
 read-only security analysis tools. Pre-release: `0.1.0-pre.0`. MIT licensed.
 
-This package is not published to npm from this repository. It is designed to
-run locally under a customer's MCP client, authenticated with that customer's
-API key. It exposes no remote transport and no operator/admin functionality.
+This package is published on the npm `next` dist-tag and is designed to run
+locally under a customer's MCP client, authenticated with that customer's API
+key. It exposes no remote transport and no operator/admin functionality.
 
 ## Security boundaries
 
@@ -109,9 +109,9 @@ No configuration file is read.
 
 ## Development
 
-Requires Node 22+. The SDK is unpublished, so build/pack it separately from
-`ninetwos/ninetwos-node` at the qualified commit, then link it locally. The
-current pin is recorded in `scripts/sdk-source.mjs`:
+Requires Node 22+. For local development, build/pack the pinned SDK from
+`ninetwos/ninetwos-node`, then link it into this checkout. The pin is recorded
+in `scripts/sdk-source.mjs`:
 
 - repository: `ninetwos/ninetwos-node`
 - branch: `main`
@@ -152,10 +152,9 @@ Scripts:
 
 ## Release notes
 
-`package.json` declares the intended release dependency
-`@ninetwos-/sdk: 0.1.0-pre.0`. Do not publish this package until the SDK is
-available at that version. This repository's automation does not publish
-packages.
+`package.json` declares the release dependency
+`@ninetwos-/sdk: 0.1.0-pre.0`. Publish and verify the SDK at that version before
+publishing this package.
 
 ## License
 
