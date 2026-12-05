@@ -1,7 +1,7 @@
 {
   "name": "@ninetwos-/mcp",
   "version": "0.1.0",
-  "description": "Customer-facing local stdio MCP server for NINETWO's read-only security analysis tools",
+  "description": "Customer-facing local stdio MCP server for NineTwo's read-only security analysis tools",
   "license": "MIT",
   "contentPolicy": {
     "class": "dual-use"
@@ -63,5 +63,5 @@
   "bugs": {
     "url": "https://github.com/ninetwos/ninetwos-mcp/issues"
   },
-  "author": "NINETWO's"
+  "author": "NineTwo's"
 }

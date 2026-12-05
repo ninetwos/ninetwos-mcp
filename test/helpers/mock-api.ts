@@ -238,7 +238,7 @@ export class MockApi {
           {
             id: TEST_MODEL,
             object: 'model',
-            owned_by: 'NINETWOS Test',
+            owned_by: 'NineTwo\'s Test',
             capabilities: this.modelCapabilities,
             pricing: {
               currency: 'USD',

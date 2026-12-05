@@ -78,7 +78,7 @@ export interface AnalysisExecutor {
 }
 
 const CHARGE_NOTE =
-  'MCP does not compute charges. Usage, request state, and pricing are server-provided; consult the NINETWOS usage/billing records for settlement amounts.';
+  'MCP does not compute charges. Usage, request state, and pricing are server-provided; consult the NineTwo\'s usage/billing records for settlement amounts.';
 
 /**
  * The one shared SDK-backed execution layer. All five tools call this method;

@@ -1,10 +1,64 @@
-# @ninetwos-/mcp
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ninetwos/ninetwos-docs/main/public/media/ninetwos-white.svg">
+    <img alt="NineTwo's" src="https://raw.githubusercontent.com/ninetwos/ninetwos-docs/main/public/media/ninetwos-black.svg" width="220">
+  </picture>
+</p>
 
-Customer-facing **local stdio** Model Context Protocol server for NINETWO's
-read-only security analysis tools. Version `0.1.0`. MIT licensed.
+# NineTwo's MCP Server
 
-This package is published on npm and is designed to run locally under a
-customer's MCP client, authenticated with that customer's API key. It exposes no remote transport and no operator/admin functionality.
+A local, read-only Model Context Protocol server for Zuv. Package:
+`@ninetwos-/mcp`.
+
+[![npm](https://img.shields.io/npm/v/@ninetwos-/mcp?label=npm)](https://www.npmjs.com/package/@ninetwos-/mcp) [![Node](https://img.shields.io/badge/node-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[Documentation](https://docs.ninetwos.com) · [Console](https://console.ninetwos.com) · [MCP guide](https://docs.ninetwos.com/docs/mcp) · [Releases](https://github.com/ninetwos/ninetwos-mcp/releases)
+
+## Installation
+
+```bash
+npm install --global @ninetwos-/mcp
+```
+
+Node.js 22 or newer is required. The server runs locally over stdio and exposes
+no remote listener.
+
+## Quick start
+
+Set `NINETWOS_API_KEY`, then add the server to your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "ninetwos": {
+      "command": "ninetwos-mcp",
+      "env": {
+        "NINETWOS_API_KEY": "ntw_..."
+      }
+    }
+  }
+}
+```
+
+If you prefer not to install globally, use `npx`:
+
+```json
+{
+  "mcpServers": {
+    "ninetwos": {
+      "command": "npx",
+      "args": ["-y", "@ninetwos-/mcp"],
+      "env": {
+        "NINETWOS_API_KEY": "ntw_..."
+      }
+    }
+  }
+}
+```
+
+`NINETWOS_BASE_URL` is optional and defaults to
+`https://api.ninetwos.com`. The key is read from the environment, never accepted
+as a tool argument, and redacted from output.
 
 ## Security boundaries
 
@@ -90,21 +144,10 @@ canonical payload and reuses the same logical operation.
 
 No configuration file is read.
 
-### MCP client example
+### MCP client configuration
 
-```json
-{
-  "mcpServers": {
-    "ninetwos": {
-      "command": "node",
-      "args": ["/absolute/path/to/ninetwos-mcp/dist/cli.js"],
-      "env": {
-        "NINETWOS_API_KEY": "ntw_..."
-      }
-    }
-  }
-}
-```
+Use the published `ninetwos-mcp` executable. See the quick start above for a
+complete client configuration.
 
 ## Development
 
@@ -155,6 +198,13 @@ Scripts:
 `@ninetwos-/sdk: 0.1.0`. Publish and verify the SDK at that version before
 publishing this package.
 
+## Support and security
+
+- [Documentation](https://docs.ninetwos.com/docs/mcp)
+- [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+- [Support](SUPPORT.md)
+
 ## License
 
-MIT
+MIT © NineTwo's. See [LICENSE](LICENSE).
