@@ -85,6 +85,10 @@ try {
   assert.deepEqual(packedPkg.contentPolicy, { class: 'dual-use' });
   assert.equal(packedPkg.dependencies['@ninetwos-/sdk'], '0.1.0-pre.0');
   assert.equal(packedPkg.bin['ninetwos-mcp'], './dist/cli.js');
+  const mcpCli = pack.files.find((file) => file.path === 'dist/cli.js');
+  if (process.platform !== 'win32') {
+    assert.ok(mcpCli && (mcpCli.mode & 0o111) !== 0, 'MCP bin must be executable in the tarball');
+  }
 
   writeFileSync(
     join(installDir, 'package.json'),
