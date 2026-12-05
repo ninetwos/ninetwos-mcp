@@ -4,7 +4,8 @@
  *
  * Installs the packed MCP tarball together with the locally packed SDK
  * tarball, then exercises the installed artifact over an in-memory MCP
- * transport. No registry access to the unpublished SDK is required.
+ * transport. The SDK is supplied from the exact source or tarball selected
+ * by the caller so the installed artifact is tested in isolation.
  */
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
