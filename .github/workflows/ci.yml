@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ninetwos/ninetwos-node
-          ref: d4bdf9ddab6a8d1caaa84241bfab9035fa536655
+          ref: 41aa8bfa9cb9545152691de32527a21b28cc509e
           path: sdk-src
 
       - uses: actions/setup-node@v4

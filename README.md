@@ -115,9 +115,9 @@ in `scripts/sdk-source.mjs`:
 
 - repository: `ninetwos/ninetwos-node`
 - branch: `main`
-- commit: `d4bdf9ddab6a8d1caaa84241bfab9035fa536655`
+- commit: `41aa8bfa9cb9545152691de32527a21b28cc509e`
 - version: `0.1.0-pre.0`
-- tarball SHA-256: `fbcf0fdab749352b6bdf986e9bcbd314204787345ee721e767591299769ba`
+- tarball SHA-256: `196acfbc143947595a19fb9ff7e3f859b3836930fad095a83e8a729f5d8e4f0c`
 
 The pin aligns the public metering usage field names with the live contract; the
 packed SDK artifact is byte-identical, so CLI, MCP, and Action consume one
@@ -125,7 +125,7 @@ artifact.
 
 ```bash
 # in ninetwos-node at the qualified commit
-git checkout d4bdf9ddab6a8d1caaa84241bfab9035fa536655
+git checkout 41aa8bfa9cb9545152691de32527a21b28cc509e
 npm ci && npm run build && npm pack
 
 # in ninetwos-mcp
