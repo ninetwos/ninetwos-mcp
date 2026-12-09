@@ -49,7 +49,7 @@ jobs:
               process.exit(1);
             });
           NODE
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mcp-provenance
           path: ${{ runner.temp }}/mcp-provenance.sigstore
