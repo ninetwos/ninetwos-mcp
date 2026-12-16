@@ -110,6 +110,9 @@ Common optional inputs:
   (1,048,576); it does not change the model identity.
 - `max_output_tokens` — must be a positive integer no greater than the model's
   dynamic recommended output limit.
+- `reasoning_effort` — optional model-defined reasoning level. It must appear
+  in the model's discovery `reasoning_efforts` set; MCP never invents a
+  default or a universal fallback.
 - `idempotency_key` — 1–200 printable, non-whitespace characters. Reuse the
   same key with **identical input** to retry/recover safely.
 

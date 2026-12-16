@@ -63,6 +63,17 @@ export const contextProfileField = z
     'Optional context budget id from the model\'s context_profiles. Extended context is a profile of the same model, not another model id.',
   );
 
+export const reasoningEffortField = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/, 'Must be a model-defined reasoning identifier.')
+  .optional()
+  .describe(
+    'Optional model-defined reasoning effort. Must be listed in the model discovery reasoning_efforts set; no default is assumed.',
+  );
+
 export function shortField(description: string) {
   return z.string().min(1).max(MAX_SHORT_FIELD_CHARS).describe(description);
 }
@@ -109,6 +120,7 @@ export interface SpecParts {
   instructions: string;
   maxOutputTokens?: number;
   contextProfile?: string;
+  reasoningEffort?: string;
   idempotencyKey?: string;
 }
 
@@ -153,6 +165,9 @@ export function buildSpec(parts: SpecParts): AnalysisSpec {
       : {}),
     ...(parts.contextProfile !== undefined
       ? { contextProfile: parts.contextProfile }
+      : {}),
+    ...(parts.reasoningEffort !== undefined
+      ? { reasoningEffort: parts.reasoningEffort }
       : {}),
     ...(parts.idempotencyKey !== undefined
       ? { idempotencyKey: parts.idempotencyKey }

@@ -7,6 +7,7 @@ import {
   focusList,
   idempotencyKeyField,
   contextProfileField,
+  reasoningEffortField,
   maxOutputTokensField,
   modelField,
   scopeField,
@@ -39,6 +40,7 @@ const shape = {
   context: contextField,
   max_output_tokens: maxOutputTokensField,
   context_profile: contextProfileField,
+  reasoning_effort: reasoningEffortField,
   idempotency_key: idempotencyKeyField,
 } as const;
 
@@ -73,6 +75,9 @@ export const securityAnalysisTool: ToolDefinition = {
         : {}),
       ...(input.context_profile !== undefined
         ? { contextProfile: input.context_profile }
+        : {}),
+      ...(input.reasoning_effort !== undefined
+        ? { reasoningEffort: input.reasoning_effort }
         : {}),
       ...(input.idempotency_key !== undefined
         ? { idempotencyKey: input.idempotency_key }

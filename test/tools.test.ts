@@ -287,6 +287,7 @@ test('forwards a selected context profile through the shared execution layer', a
   assert.notEqual(result.isError, true);
   assert.equal(executor.calls[0]?.model, 'zuv-1');
   assert.equal(executor.calls[0]?.contextProfile, 'extended');
+  assert.equal(executor.calls[0]?.reasoningEffort, 'medium');
 
   const invalid = await client.callTool({
     name: 'ninetwos_code_review',

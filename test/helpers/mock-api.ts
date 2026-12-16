@@ -107,6 +107,8 @@ export class MockApi {
   readonly requests: RecordedRequest[] = [];
   readonly behaviors = new Map<string, Behavior>();
   modelCapabilities: typeof TEST_CAPABILITIES = TEST_CAPABILITIES;
+  /** Null means the discovery projection omits reasoning_efforts entirely. */
+  modelReasoningEfforts: string[] | null = null;
   /** Simulates a model/serving outage; durable replay must still work. */
   servingAvailable = true;
   private readonly operations = new Map<string, StoredOperation>();
@@ -151,6 +153,7 @@ export class MockApi {
     this.rateLimitAttempts.clear();
     this.requests.length = 0;
     this.modelCapabilities = TEST_CAPABILITIES;
+    this.modelReasoningEfforts = null;
     this.servingAvailable = true;
   }
 
@@ -245,6 +248,9 @@ export class MockApi {
               input_per_million_tokens: '$1.00',
               output_per_million_tokens: '$6.00',
             },
+            ...(this.modelReasoningEfforts !== null
+              ? { reasoning_efforts: this.modelReasoningEfforts }
+              : {}),
           },
         ],
       });

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import {
@@ -98,7 +99,7 @@ test('built redaction helper removes credentials', () => {
 
 test('CLI refuses to start without an API key and does not leak one', () => {
   const result = spawnSync(process.execPath, ['dist/cli.js'], {
-    cwd: new URL('..', import.meta.url).pathname,
+    cwd: fileURLToPath(new URL('..', import.meta.url)),
     env: {
       PATH: process.env.PATH ?? '',
       HOME: process.env.HOME ?? '',
