@@ -163,7 +163,7 @@ in `scripts/sdk-source.mjs`:
 
 - repository: `ninetwos/ninetwos-node`
 - branch: `main`
-- commit: `fd8facb64ccb362ea876d33483925d6cef845c0a`
+- commit: `5fb356648149743d3129c6ff1de8bed6a56a0552`
 - version: `0.1.0`
 - tarball SHA-256: `b74073752afca817ab0155bd5d84bcb2e64f0b1dfe492b8a2fb392c015de2d87`
 
@@ -173,7 +173,7 @@ artifact.
 
 ```bash
 # in ninetwos-node at the qualified commit
-git checkout fd8facb64ccb362ea876d33483925d6cef845c0a
+git checkout 5fb356648149743d3129c6ff1de8bed6a56a0552
 npm ci && npm run build && npm pack
 
 # in ninetwos-mcp

@@ -85,8 +85,8 @@ test('returns request id, usage, settlement, pricing, and dynamic capabilities',
   assert.deepEqual(settlement.usage, TEST_USAGE);
   assert.deepEqual(settlement.pricing, {
     currency: 'USD',
-    input_per_million_tokens: '$1.00',
-    output_per_million_tokens: '$6.00',
+    input_per_million_tokens: '1.00',
+    output_per_million_tokens: '6.00',
   });
   const charge = settlement.charge as { computed: boolean; note: string };
   assert.equal(charge.computed, false);

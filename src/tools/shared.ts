@@ -68,7 +68,7 @@ export const reasoningEffortField = z
   .trim()
   .min(1)
   .max(64)
-  .regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/, 'Must be a model-defined reasoning identifier.')
+  .regex(/^(?!default$)[a-z][a-z0-9_-]{0,63}$/, 'Must be a model-defined lowercase reasoning identifier (default is UI-only).')
   .optional()
   .describe(
     'Optional model-defined reasoning effort. Must be listed in the model discovery reasoning_efforts set; no default is assumed.',

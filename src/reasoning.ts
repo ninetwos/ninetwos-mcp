@@ -6,7 +6,7 @@ import { ToolInputError } from './errors.js';
  * or no reasoning at all.
  */
 export const MAX_REASONING_EFFORT_CHARS = 64;
-const REASONING_EFFORT_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
+const REASONING_EFFORT_PATTERN = /^(?!default$)[a-z][a-z0-9_-]{0,63}$/;
 
 export interface ReasoningDiscovery {
   id: string;

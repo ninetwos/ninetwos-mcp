@@ -11,7 +11,6 @@ import {
   type TokenUsage,
 } from '@ninetwos-/sdk';
 import { ToolInputError, toSafeError, type SafeError } from './errors.js';
-import { createModelOperation } from './model-operation.js';
 import { resolveReasoningEffort } from './reasoning.js';
 import type { ToolName } from './tools/names.js';
 
@@ -103,7 +102,17 @@ export class SdkExecutionLayer implements AnalysisExecutor {
 
     const reasoningEffort = resolveReasoningEffort(model, spec.reasoningEffort);
 
-    const outputLimit =
+    const selectedProfile = spec.contextProfile
+      ? model.context_profiles?.find((profile) => profile.id === spec.contextProfile)
+      : undefined;
+    if (spec.contextProfile && !selectedProfile) {
+      throw new ToolInputError(
+        'invalid_context_profile',
+        `Model ${spec.model} does not advertise context profile '${spec.contextProfile}'.`,
+        { model: spec.model, contextProfile: spec.contextProfile },
+      );
+    }
+    const outputLimit = selectedProfile?.max_output_tokens ??
       recommendedMaxOutputTokens(model) ?? effectiveMaxOutputTokens(model);
     if (
       outputLimit === null ||
@@ -156,7 +165,7 @@ export class SdkExecutionLayer implements AnalysisExecutor {
 
     // Creating the operation first exposes the SDK-generated key when the
     // caller did not supply one, so every result is retryable by identity.
-    const operation = createModelOperation(this.client, request, {
+    const operation = this.client.chat.completions.operation(request, {
       ...(spec.idempotencyKey !== undefined
         ? { idempotencyKey: spec.idempotencyKey }
         : {}),
@@ -173,6 +182,7 @@ export class SdkExecutionLayer implements AnalysisExecutor {
       completion.usage,
       spec.signal,
       warnings,
+      selectedProfile?.pricing ?? model.pricing ?? null,
     );
 
     return {
@@ -183,7 +193,7 @@ export class SdkExecutionLayer implements AnalysisExecutor {
       finish_reason: completion.choices[0]?.finish_reason ?? 'unknown',
       usage: completion.usage,
       capabilities: model.capabilities,
-      pricing: model.pricing ?? null,
+      pricing: selectedProfile?.pricing ?? model.pricing ?? null,
       idempotency: {
         key: operation.idempotencyKey,
         operation_id: operation.id,
@@ -201,12 +211,13 @@ export class SdkExecutionLayer implements AnalysisExecutor {
     usage: TokenUsage,
     signal: AbortSignal | undefined,
     warnings: string[],
+    pricing: ModelPricing | null,
   ): Promise<SettlementInfo> {
     const base: SettlementInfo = {
       status: 'completed',
       request_id: requestId,
       usage,
-      pricing: model.pricing ?? null,
+      pricing,
       charge: { computed: false, note: CHARGE_NOTE },
       request_state: null,
     };

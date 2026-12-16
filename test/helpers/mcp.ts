@@ -29,8 +29,8 @@ export function fakeResult(spec: AnalysisSpec): AnalysisResult {
     capabilities: TEST_CAPABILITIES,
     pricing: {
       currency: 'USD',
-      input_per_million_tokens: '$1.00',
-      output_per_million_tokens: '$6.00',
+      input_per_million_tokens: '1.00',
+      output_per_million_tokens: '6.00',
     },
     idempotency: {
       key: spec.idempotencyKey ?? 'sdk-generated-key',
@@ -44,8 +44,8 @@ export function fakeResult(spec: AnalysisSpec): AnalysisResult {
       usage: TEST_USAGE,
       pricing: {
         currency: 'USD',
-        input_per_million_tokens: '$1.00',
-        output_per_million_tokens: '$6.00',
+        input_per_million_tokens: '1.00',
+        output_per_million_tokens: '6.00',
       },
       charge: { computed: false, note: 'test' },
       request_state: null,
