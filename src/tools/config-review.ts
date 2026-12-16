@@ -5,6 +5,8 @@ import {
   buildSpec,
   contextField,
   idempotencyKeyField,
+  contextProfileField,
+  reasoningEffortField,
   maxOutputTokensField,
   modelField,
   scopeField,
@@ -37,6 +39,8 @@ const shape = {
     .describe('Optional environment context; defaults to unknown.'),
   context: contextField,
   max_output_tokens: maxOutputTokensField,
+  context_profile: contextProfileField,
+  reasoning_effort: reasoningEffortField,
   idempotency_key: idempotencyKeyField,
 } as const;
 
@@ -68,6 +72,12 @@ export const configReviewTool: ToolDefinition = {
         'Return findings ordered by severity with the configuration path/key, evidence (redacting secrets), risk, and remediation. State assumptions about the target environment.',
       ...(input.max_output_tokens !== undefined
         ? { maxOutputTokens: input.max_output_tokens }
+        : {}),
+      ...(input.context_profile !== undefined
+        ? { contextProfile: input.context_profile }
+        : {}),
+      ...(input.reasoning_effort !== undefined
+        ? { reasoningEffort: input.reasoning_effort }
         : {}),
       ...(input.idempotency_key !== undefined
         ? { idempotencyKey: input.idempotency_key }

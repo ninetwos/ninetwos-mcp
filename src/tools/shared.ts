@@ -55,6 +55,25 @@ export const maxOutputTokensField = z
     'Optional output cap. Must not exceed the model\'s dynamic recommended max_output_tokens capability.',
   );
 
+export const contextProfileField = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9._-]{0,49}$/)
+  .optional()
+  .describe(
+    'Optional context budget id from the model\'s context_profiles. Extended context is a profile of the same model, not another model id.',
+  );
+
+export const reasoningEffortField = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .regex(/^(?!default$)[a-z][a-z0-9_-]{0,63}$/, 'Must be a model-defined lowercase reasoning identifier (default is UI-only).')
+  .optional()
+  .describe(
+    'Optional model-defined reasoning effort. Must be listed in the model discovery reasoning_efforts set; no default is assumed.',
+  );
+
 export function shortField(description: string) {
   return z.string().min(1).max(MAX_SHORT_FIELD_CHARS).describe(description);
 }
@@ -100,6 +119,8 @@ export interface SpecParts {
   context?: string;
   instructions: string;
   maxOutputTokens?: number;
+  contextProfile?: string;
+  reasoningEffort?: string;
   idempotencyKey?: string;
 }
 
@@ -141,6 +162,12 @@ export function buildSpec(parts: SpecParts): AnalysisSpec {
     inputChars,
     ...(parts.maxOutputTokens !== undefined
       ? { maxOutputTokens: parts.maxOutputTokens }
+      : {}),
+    ...(parts.contextProfile !== undefined
+      ? { contextProfile: parts.contextProfile }
+      : {}),
+    ...(parts.reasoningEffort !== undefined
+      ? { reasoningEffort: parts.reasoningEffort }
       : {}),
     ...(parts.idempotencyKey !== undefined
       ? { idempotencyKey: parts.idempotencyKey }

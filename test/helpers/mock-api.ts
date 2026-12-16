@@ -107,6 +107,8 @@ export class MockApi {
   readonly requests: RecordedRequest[] = [];
   readonly behaviors = new Map<string, Behavior>();
   modelCapabilities: typeof TEST_CAPABILITIES = TEST_CAPABILITIES;
+  /** Null means the discovery projection omits reasoning_efforts entirely. */
+  modelReasoningEfforts: string[] | null = null;
   /** Simulates a model/serving outage; durable replay must still work. */
   servingAvailable = true;
   private readonly operations = new Map<string, StoredOperation>();
@@ -151,6 +153,7 @@ export class MockApi {
     this.rateLimitAttempts.clear();
     this.requests.length = 0;
     this.modelCapabilities = TEST_CAPABILITIES;
+    this.modelReasoningEfforts = null;
     this.servingAvailable = true;
   }
 
@@ -242,9 +245,40 @@ export class MockApi {
             capabilities: this.modelCapabilities,
             pricing: {
               currency: 'USD',
-              input_per_million_tokens: '$1.00',
-              output_per_million_tokens: '$6.00',
+              input_per_million_tokens: '1.00',
+              output_per_million_tokens: '6.00',
             },
+            context_profiles: [
+              {
+                id: 'standard',
+                display_name: 'Standard',
+                context_window: 262144,
+                max_output_tokens: 3333,
+                default: true,
+                qualification: 'qualified',
+                pricing: {
+                  currency: 'USD',
+                  input_per_million_tokens: '1.00',
+                  output_per_million_tokens: '6.00',
+                },
+              },
+              {
+                id: 'extended',
+                display_name: 'Extended',
+                context_window: 1048576,
+                max_output_tokens: 6666,
+                default: false,
+                qualification: 'qualified',
+                pricing: {
+                  currency: 'USD',
+                  input_per_million_tokens: '2.00',
+                  output_per_million_tokens: '8.00',
+                },
+              },
+            ],
+            ...(this.modelReasoningEfforts !== null
+              ? { reasoning_efforts: this.modelReasoningEfforts }
+              : {}),
           },
         ],
       });

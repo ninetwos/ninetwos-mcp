@@ -105,8 +105,14 @@ should state what is authorized for review and what is in bounds.
 Common optional inputs:
 
 - `context` — additional untrusted context (bounded).
+- `context_profile` — optional context budget id from the model's
+  `context_profiles`. Zuv 1 uses `standard` (262,144) or `extended`
+  (1,048,576); it does not change the model identity.
 - `max_output_tokens` — must be a positive integer no greater than the model's
   dynamic recommended output limit.
+- `reasoning_effort` — optional model-defined reasoning level. It must appear
+  in the model's discovery `reasoning_efforts` set; MCP never invents a
+  default or a universal fallback.
 - `idempotency_key` — 1–200 printable, non-whitespace characters. Reuse the
   same key with **identical input** to retry/recover safely.
 
@@ -157,9 +163,9 @@ in `scripts/sdk-source.mjs`:
 
 - repository: `ninetwos/ninetwos-node`
 - branch: `main`
-- commit: `8d8b479111dfb8dca7d8a826f85305c63dfd3279`
+- commit: `4ef283a777e5f6ebf362f116814cb92ca6a6e1b6`
 - version: `0.1.0`
-- tarball SHA-256: `c93414be63138058dcd157f448e75153299d17e3bff1a6d407c7bc3b4fba85ff`
+- tarball SHA-256: `b74073752afca817ab0155bd5d84bcb2e64f0b1dfe492b8a2fb392c015de2d87`
 
 The pin aligns the public metering usage field names with the live contract; the
 packed SDK artifact is byte-identical, so CLI, MCP, and Action consume one
@@ -167,7 +173,7 @@ artifact.
 
 ```bash
 # in ninetwos-node at the qualified commit
-git checkout 8d8b479111dfb8dca7d8a826f85305c63dfd3279
+git checkout 4ef283a777e5f6ebf362f116814cb92ca6a6e1b6
 npm ci && npm run build && npm pack
 
 # in ninetwos-mcp

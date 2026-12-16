@@ -85,8 +85,8 @@ test('returns request id, usage, settlement, pricing, and dynamic capabilities',
   assert.deepEqual(settlement.usage, TEST_USAGE);
   assert.deepEqual(settlement.pricing, {
     currency: 'USD',
-    input_per_million_tokens: '$1.00',
-    output_per_million_tokens: '$6.00',
+    input_per_million_tokens: '1.00',
+    output_per_million_tokens: '6.00',
   });
   const charge = settlement.charge as { computed: boolean; note: string };
   assert.equal(charge.computed, false);
@@ -469,4 +469,168 @@ test('durable replay survives a serving outage; new work is not dispatched', asy
   const error = (payloadOf(fresh).error ?? {}) as { code?: string };
   assert.equal(error.code, 'model_unavailable');
   assert.equal(mock.dispatchCount('idem-new-during-outage'), 0);
+});
+
+test('forwards the selected context profile in the canonical request', async (t) => {
+  const { mock, client } = await setup(t);
+  const result = await client.callTool({
+    name: 'ninetwos_security_analysis',
+    arguments: {
+      model: TEST_MODEL,
+      artifact: 'def handler(): pass',
+      artifact_type: 'code',
+      scope: 'Review this function only.',
+      context_profile: 'extended',
+      idempotency_key: 'idem-context-profile',
+    },
+  });
+  assert.notEqual(result.isError, true);
+  const posts = chatPosts(mock, 'idem-context-profile');
+  assert.equal(posts.length, 1);
+  const body = JSON.parse(posts[0]?.body ?? '{}') as Record<string, unknown>;
+  assert.equal(body.context_profile, 'extended');
+  assert.equal(body.model, TEST_MODEL);
+});
+
+test('accepts model-specific reasoning sets, including future identifiers', async () => {
+  const { resolveReasoningEffort } = await import('../src/reasoning.js');
+  const model = {
+    id: 'future-model',
+    reasoning_efforts: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'future-tier'],
+  };
+  for (const effort of model.reasoning_efforts) {
+    assert.equal(resolveReasoningEffort(model, effort), effort);
+  }
+  assert.throws(
+    () => resolveReasoningEffort({ id: 'unknown-model' }, 'medium'),
+    (error: unknown) => {
+      assert.equal((error as { code?: string }).code, 'reasoning_capability_unavailable');
+      return true;
+    },
+  );
+  assert.throws(
+    () => resolveReasoningEffort({ id: 'limited', reasoning_efforts: ['low', 'high'] }, 'max'),
+    (error: unknown) => {
+      assert.equal((error as { code?: string }).code, 'unsupported_reasoning_effort');
+      return true;
+    },
+  );
+});
+
+test('forwards a discovered reasoning effort through the shared execution layer', async (t) => {
+  const { mock, client } = await setup(t);
+  mock.modelReasoningEfforts = [
+    'none',
+    'minimal',
+    'low',
+    'medium',
+    'high',
+    'xhigh',
+    'max',
+    'future-tier',
+  ];
+  const result = await client.callTool({
+    name: 'ninetwos_security_analysis',
+    arguments: {
+      model: TEST_MODEL,
+      artifact: 'def handler(): pass',
+      artifact_type: 'code',
+      scope: 'Review this function only.',
+      reasoning_effort: 'future-tier',
+      idempotency_key: 'idem-reasoning-future',
+    },
+  });
+  assert.notEqual(result.isError, true);
+  const posts = chatPosts(mock, 'idem-reasoning-future');
+  assert.equal(posts.length, 1);
+  const body = JSON.parse(posts[0]?.body ?? '{}') as Record<string, unknown>;
+  assert.equal(body.reasoning_effort, 'future-tier');
+  assert.equal(body.model, TEST_MODEL);
+});
+
+test('rejects unsupported and missing reasoning metadata before dispatch', async (t) => {
+  const { mock, client } = await setup(t);
+  mock.modelReasoningEfforts = ['low', 'high'];
+  const unsupported = await client.callTool({
+    name: 'ninetwos_code_review',
+    arguments: {
+      model: TEST_MODEL,
+      code: 'const x = 1;',
+      scope: 'Review this snippet only.',
+      reasoning_effort: 'medium',
+      idempotency_key: 'idem-reasoning-unsupported',
+    },
+  });
+  assert.equal(unsupported.isError, true);
+  assert.equal(
+    ((payloadOf(unsupported).error ?? {}) as { code?: string }).code,
+    'unsupported_reasoning_effort',
+  );
+  assert.equal(chatPosts(mock, 'idem-reasoning-unsupported').length, 0);
+
+  mock.modelReasoningEfforts = null;
+  const missing = await client.callTool({
+    name: 'ninetwos_code_review',
+    arguments: {
+      model: TEST_MODEL,
+      code: 'const x = 1;',
+      scope: 'Review this snippet only.',
+      reasoning_effort: 'low',
+      idempotency_key: 'idem-reasoning-missing',
+    },
+  });
+  assert.equal(missing.isError, true);
+  assert.equal(
+    ((payloadOf(missing).error ?? {}) as { code?: string }).code,
+    'reasoning_capability_unavailable',
+  );
+  assert.equal(chatPosts(mock, 'idem-reasoning-missing').length, 0);
+});
+
+test('omitting reasoning_effort never fabricates a model default', async (t) => {
+  const { mock, client } = await setup(t);
+  mock.modelReasoningEfforts = ['low', 'medium', 'high'];
+  const result = await client.callTool({
+    name: 'ninetwos_code_review',
+    arguments: {
+      model: TEST_MODEL,
+      code: 'const x = 1;',
+      scope: 'Review this snippet only.',
+      idempotency_key: 'idem-reasoning-omitted',
+    },
+  });
+  assert.notEqual(result.isError, true);
+  const posts = chatPosts(mock, 'idem-reasoning-omitted');
+  assert.equal(posts.length, 1);
+  const body = JSON.parse(posts[0]?.body ?? '{}') as Record<string, unknown>;
+  assert.equal('reasoning_effort' in body, false);
+});
+
+test('reasoning effort participates in the idempotent operation identity', async (t) => {
+  const { mock, client } = await setup(t);
+  mock.modelReasoningEfforts = ['low', 'max', 'future-tier'];
+  const args = {
+    model: TEST_MODEL,
+    code: 'const x = 1;',
+    scope: 'Review this snippet only.',
+    reasoning_effort: 'future-tier',
+    idempotency_key: 'idem-reasoning-identity',
+  };
+  const first = await client.callTool({ name: 'ninetwos_code_review', arguments: args });
+  const replay = await client.callTool({ name: 'ninetwos_code_review', arguments: args });
+  assert.notEqual(first.isError, true);
+  assert.notEqual(replay.isError, true);
+  assert.equal(payloadOf(first).request_id, payloadOf(replay).request_id);
+  assert.equal(mock.dispatchCount('idem-reasoning-identity'), 1);
+
+  const conflict = await client.callTool({
+    name: 'ninetwos_code_review',
+    arguments: { ...args, reasoning_effort: 'low' },
+  });
+  assert.equal(conflict.isError, true);
+  assert.equal(
+    ((payloadOf(conflict).error ?? {}) as { code?: string }).code,
+    'idempotency_conflict',
+  );
+  assert.equal(mock.dispatchCount('idem-reasoning-identity'), 1);
 });

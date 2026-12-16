@@ -6,6 +6,8 @@ import {
   contextField,
   focusList,
   idempotencyKeyField,
+  contextProfileField,
+  reasoningEffortField,
   maxOutputTokensField,
   modelField,
   scopeField,
@@ -49,6 +51,8 @@ const shape = {
   ).describe('Optional defensive detection focus areas.'),
   context: contextField,
   max_output_tokens: maxOutputTokensField,
+  context_profile: contextProfileField,
+  reasoning_effort: reasoningEffortField,
   idempotency_key: idempotencyKeyField,
 } as const;
 
@@ -81,6 +85,12 @@ export const logAnalysisTool: ToolDefinition = {
         'Return a concise triage summary, notable events with timestamps/evidence from the excerpt, severity, and defensive next steps. State uncertainty and gaps.',
       ...(input.max_output_tokens !== undefined
         ? { maxOutputTokens: input.max_output_tokens }
+        : {}),
+      ...(input.context_profile !== undefined
+        ? { contextProfile: input.context_profile }
+        : {}),
+      ...(input.reasoning_effort !== undefined
+        ? { reasoningEffort: input.reasoning_effort }
         : {}),
       ...(input.idempotency_key !== undefined
         ? { idempotencyKey: input.idempotency_key }
