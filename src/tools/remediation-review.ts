@@ -9,6 +9,7 @@ import {
   buildSpec,
   contextField,
   idempotencyKeyField,
+  contextProfileField,
   maxOutputTokensField,
   modelField,
   scopeField,
@@ -36,6 +37,7 @@ const shape = {
   scope: scopeField,
   context: contextField,
   max_output_tokens: maxOutputTokensField,
+  context_profile: contextProfileField,
   idempotency_key: idempotencyKeyField,
 } as const;
 
@@ -73,6 +75,9 @@ export const remediationReviewTool: ToolDefinition = {
         'Return a verdict, reasoning tied to the supplied evidence, residual risks, and recommended defensive next steps.',
       ...(input.max_output_tokens !== undefined
         ? { maxOutputTokens: input.max_output_tokens }
+        : {}),
+      ...(input.context_profile !== undefined
+        ? { contextProfile: input.context_profile }
         : {}),
       ...(input.idempotency_key !== undefined
         ? { idempotencyKey: input.idempotency_key }

@@ -6,6 +6,7 @@ import {
   contextField,
   focusList,
   idempotencyKeyField,
+  contextProfileField,
   maxOutputTokensField,
   modelField,
   scopeField,
@@ -37,6 +38,7 @@ const shape = {
   ).describe('Optional security focus areas (bounded list).'),
   context: contextField,
   max_output_tokens: maxOutputTokensField,
+  context_profile: contextProfileField,
   idempotency_key: idempotencyKeyField,
 } as const;
 
@@ -68,6 +70,9 @@ export const securityAnalysisTool: ToolDefinition = {
         'Return a concise structured assessment with findings ordered by severity, evidence references, and remediation. If the artifact is insufficient, say so.',
       ...(input.max_output_tokens !== undefined
         ? { maxOutputTokens: input.max_output_tokens }
+        : {}),
+      ...(input.context_profile !== undefined
+        ? { contextProfile: input.context_profile }
         : {}),
       ...(input.idempotency_key !== undefined
         ? { idempotencyKey: input.idempotency_key }

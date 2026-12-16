@@ -105,6 +105,9 @@ should state what is authorized for review and what is in bounds.
 Common optional inputs:
 
 - `context` — additional untrusted context (bounded).
+- `context_profile` — optional context budget id from the model's
+  `context_profiles`. Zuv 1 uses `standard` (262,144) or `extended`
+  (1,048,576); it does not change the model identity.
 - `max_output_tokens` — must be a positive integer no greater than the model's
   dynamic recommended output limit.
 - `idempotency_key` — 1–200 printable, non-whitespace characters. Reuse the

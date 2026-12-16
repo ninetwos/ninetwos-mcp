@@ -263,3 +263,39 @@ test('constructed prompts stay within the SDK structural per-message limit', () 
     },
   );
 });
+
+test('forwards a selected context profile through the shared execution layer', async (t) => {
+  const executor = new FakeExecutor();
+  const server = createMcpServer({ executor });
+  const client = await connectMcp(server);
+  t.after(async () => {
+    await client.close();
+    await server.close();
+  });
+
+  const result = await client.callTool({
+    name: 'ninetwos_security_analysis',
+    arguments: {
+      model: 'zuv-1',
+      artifact: 'def handler(): pass',
+      artifact_type: 'code',
+      scope: 'Review this function only.',
+      context_profile: 'extended',
+      reasoning_effort: 'medium',
+    },
+  });
+  assert.notEqual(result.isError, true);
+  assert.equal(executor.calls[0]?.model, 'zuv-1');
+  assert.equal(executor.calls[0]?.contextProfile, 'extended');
+
+  const invalid = await client.callTool({
+    name: 'ninetwos_code_review',
+    arguments: {
+      model: 'zuv-1',
+      code: 'const x = 1;',
+      scope: 'Review this snippet only.',
+      context_profile: 'Invalid Profile',
+    },
+  });
+  assert.equal(invalid.isError, true);
+});

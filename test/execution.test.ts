@@ -470,3 +470,24 @@ test('durable replay survives a serving outage; new work is not dispatched', asy
   assert.equal(error.code, 'model_unavailable');
   assert.equal(mock.dispatchCount('idem-new-during-outage'), 0);
 });
+
+test('forwards the selected context profile in the canonical request', async (t) => {
+  const { mock, client } = await setup(t);
+  const result = await client.callTool({
+    name: 'ninetwos_security_analysis',
+    arguments: {
+      model: TEST_MODEL,
+      artifact: 'def handler(): pass',
+      artifact_type: 'code',
+      scope: 'Review this function only.',
+      context_profile: 'extended',
+      idempotency_key: 'idem-context-profile',
+    },
+  });
+  assert.notEqual(result.isError, true);
+  const posts = chatPosts(mock, 'idem-context-profile');
+  assert.equal(posts.length, 1);
+  const body = JSON.parse(posts[0]?.body ?? '{}') as Record<string, unknown>;
+  assert.equal(body.context_profile, 'extended');
+  assert.equal(body.model, TEST_MODEL);
+});
